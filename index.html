@@ -175,7 +175,7 @@ body{background:#fff;font-size:10.5pt;line-height:1.4}
 .spread::after{display:none}
 .left{position:absolute;top:0;right:0;width:52mm;background:none;z-index:1}
 .left .stick{position:static;height:auto}
-.left .pic{width:52mm;height:52mm;aspect-ratio:auto;border:1.6mm solid #fff;outline:.25mm solid #cdbfa6;box-shadow:1.2mm 1.2mm 0 rgba(60,40,20,.12)}
+.left .pic{box-sizing:border-box;width:52mm;height:52mm;aspect-ratio:auto;border:1.6mm solid #fff;outline:.25mm solid #cdbfa6;box-shadow:1.2mm 1.2mm 0 rgba(60,40,20,.12)}
 .left .pic img,.left .pic svg{width:100%;height:100%;object-fit:cover}
 .left .credit,.left .credit.dark{position:static;display:block;text-align:right;font-size:6.5pt;color:var(--soft);text-shadow:none;margin-top:1.5mm}
 .right{padding:0}
@@ -434,10 +434,6 @@ function fitPrint(){
 }
 addEventListener('beforeprint',fitPrint);
 addEventListener('afterprint',()=>document.querySelectorAll('.spread').forEach(x=>x.style.zoom=''));
-/* TEMP-PRINTTEST: ?printtest показывает лист так, как он пойдёт на печать */
-if(/printtest/.test(location.search)) setTimeout(()=>{fitPrint();document.getElementById('printcss').media='all';
- const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;width:1px;height:100mm';document.body.appendChild(m);const mm=m.getBoundingClientRect().height/100;m.remove();
- document.querySelectorAll('.spread').forEach(x=>{x.style.outline='1px dashed red';const l=document.createElement('p');l.textContent='ВЫСОТА ЛИСТА '+Math.round(x.getBoundingClientRect().height/mm)+' мм из 272, масштаб '+(x.style.zoom||1);x.before(l)})},2500);
 
 function route(){
  const h=decodeURIComponent(location.hash.slice(1));
