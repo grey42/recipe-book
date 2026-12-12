@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Книга рецептов Насти</title>
+<meta name="claude:search" content="Домашняя книга рецептов на русском: оглавление с карточками блюд и отдельная страница для каждого рецепта с иллюстрацией или фото, списком ингредиентов и пошаговым приготовлением. Можно искать по названию и ингредиентам, выбирать раздел и пересчитывать ингредиенты на нужное число порций. Тёплый дизайн в синих и томатных тонах, как эмалированная посуда. Похоже на кулинарную книгу или сайт с рецептами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1330);--ink:light-dark(#14183a,#eef0fb);--soft:light-dark(#575d80,#aeb4d8);
+--card:light-dark(#ffffff,#161e45);--line:light-dark(#e2e5f1,#2a3368);--band:light-dark(#2346b8,#1a2a78);
+--red:light-dark(#e0442b,#ff6b50);--tip:light-dark(#fdebe6,#3a1d2c);--chip:light-dark(#ffffff,#22306f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero p{font-size:18px;max-width:34em;opacity:.92;margin:16px 0 24px}
+.frame{border-radius:24px;overflow:hidden;border:6px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.25);aspect-ratio:4/3;background:#fff}
+.frame svg,.frame img{width:100%;height:100%;display:block;object-fit:cover}
+.find{display:flex;flex-wrap:wrap;gap:10px}
+#q{flex:1 1 220px;height:48px;border-radius:14px;border:0;padding:0 16px;font-size:16px;background:#fff;color:#14183a}
+#q::placeholder{color:#6b7091}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{height:44px;padding:0 18px;border-radius:22px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;font-weight:700}
+.chips button[aria-pressed=true]{background:#fff;color:#2346b8;border-color:#fff}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.head h2{font-size:clamp(30px,4vw,44px)}
+.head span{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:clamp(16px,2.4vw,28px)}
+.card{display:block;text-decoration:none;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 28px rgba(20,24,58,.08);transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card .pic{aspect-ratio:4/3;display:block}
+.card .pic svg,.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card div{padding:16px 20px 20px}
+.card h3{font-size:26px;margin-bottom:6px}
+.meta{color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.cat{color:var(--red);font-weight:700}
+.empty{padding:32px 0;color:var(--soft);font-size:18px}
+.note{color:var(--soft);font-size:14px;margin-top:28px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:700;opacity:.9}
+.back:hover{opacity:1;text-decoration:underline}
+.rh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.rh h1{font-size:clamp(38px,6vw,60px);margin:8px 0 14px}
+.rh p{font-size:18px;opacity:.92;margin:0 0 20px;max-width:32em}
+.facts{display:flex;flex-wrap:wrap;gap:10px}
+.facts b{display:block;font-size:13px;font-weight:500;opacity:.8}
+.facts span{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 16px;font-weight:700}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(28px,5vw,72px);align-items:start}
+.ing{background:var(--card);border-radius:22px;padding:24px;box-shadow:0 1px 0 var(--line),0 10px 28px rgba(20,24,58,.08)}
+@media(min-width:900px){.ing{position:sticky;top:24px}}
+.ing h2,.steps h2{font-size:32px;margin-bottom:16px}
+.serve{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.serve button{width:44px;height:44px;border-radius:50%;border:2px solid var(--band);background:transparent;color:var(--ink);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.serve output{font-weight:800;font-size:20px;min-width:2ch;text-align:center}
+.ing ul{list-style:none;margin:0;padding:0}
+.ing li{border-top:1px solid var(--line)}
+.ing label{display:flex;gap:12px;align-items:flex-start;padding:11px 0;cursor:pointer}
+.ing input{width:20px;height:20px;margin:3px 0 0;accent-color:#2346b8;flex:none}
+.ing .n{flex:1}
+.ing .a{font-weight:800;white-space:nowrap;text-align:right}
+.ing input:checked~span{opacity:.45;text-decoration:line-through}
+.steps ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);font-size:17px}
+.steps li::before{content:counter(s);font-family:"Yeseva One",Georgia,serif;font-size:44px;line-height:1;color:var(--red)}
+.tip{background:var(--tip);border-radius:20px;padding:20px 24px;margin-top:24px;font-size:17px}
+.tip b{color:var(--red)}
+.nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px}
+.nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:24px;background:var(--band);color:#fff;text-decoration:none;font-weight:700}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+@media(max-width:760px){.hero,.rh,.body{grid-template-columns:minmax(0,1fr)}.rh .frame{order:-1}.steps li{grid-template-columns:40px minmax(0,1fr);gap:10px}.steps li::before{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gPlate" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dfeb"/></radialGradient>
+<radialGradient id="gWell" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fbfcfe"/><stop offset="1" stop-color="#e4e9f2"/></radialGradient>
+<radialGradient id="gFry" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffd98a"/><stop offset=".55" stop-color="#e39a3b"/><stop offset="1" stop-color="#b9661c"/></radialGradient>
+<radialGradient id="gIron" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#55555d"/><stop offset="1" stop-color="#1b1b1f"/></radialGradient>
+<radialGradient id="gSauce" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ee6a44"/><stop offset="1" stop-color="#a82818"/></radialGradient>
+<radialGradient id="gYolk" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffdf6a"/><stop offset="1" stop-color="#ee9010"/></radialGradient>
+<radialGradient id="gBeet" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#cf2b55"/><stop offset="1" stop-color="#6e0c28"/></radialGradient>
+<radialGradient id="gRice" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff5d6"/><stop offset="1" stop-color="#e6bd5c"/></radialGradient>
+<radialGradient id="gCream" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e4da"/></radialGradient>
+<linearGradient id="gSpoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#9aa3b5"/></linearGradient>
+<pattern id="pY" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#fff6dc"/><rect width="14" height="28" fill="#f2b93b" opacity=".45"/><rect width="28" height="14" fill="#f2b93b" opacity=".45"/></pattern>
+<pattern id="pB" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#eef2ff"/><rect width="14" height="28" fill="#2346b8" opacity=".32"/><rect width="28" height="14" fill="#2346b8" opacity=".32"/></pattern>
+<pattern id="pR" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#fff0ec"/><rect width="14" height="28" fill="#e0442b" opacity=".35"/><rect width="28" height="14" fill="#e0442b" opacity=".35"/></pattern>
+<pattern id="pL" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#f3ead9"/><rect width="14" height="28" fill="#b59a6e" opacity=".3"/><rect width="28" height="14" fill="#b59a6e" opacity=".3"/></pattern>
+</defs></svg>
+
+<main id="app"></main>
+
+<footer class="band"><div class="wrap">Домашняя книга рецептов. Чтобы добавить блюдо, положите файл .md с рецептом (и фото с тем же именем) в папку recipes репозитория книги на GitHub.</div></footer>
+
+<script>
+{
+/* ===== Рецепты загружаются из recipes.json рядом со страницей.
+   Его собирает скрипт tools/build_book.py из файлов .md в папке recipes репозитория на GitHub.
+   Страницу для нового рецепта менять не нужно. ===== */
+let RECIPES = [];
+/* Рисунки для рецептов без фото: свои у примеров, у остальных общий рисунок тарелки. */
+const LOOK = {syrniki:'pY', shakshuka:'pR', borsch:'pL', plov:'pB'};
+const BGS = ['pB','pR','pY','pL'];
+
+/* ===== Рисунки блюд (если нет фото) ===== */
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647);
+const plate = (r, rim='#2346b8') => `<circle cx="10" cy="13" r="${r}" fill="#000" opacity=".18"/><circle r="${r}" fill="url(#gPlate)"/><circle r="${r-5}" fill="none" stroke="${rim}" stroke-width="5"/><circle r="${r*.7}" fill="url(#gWell)"/><path d="M${-r*.62},${-r*.42} A${r*.75},${r*.75} 0 0 1 ${-r*.1},${-r*.74}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+const leaf = (x,y,a,c='#4e9a3a',s=1) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${s})"><path d="M0,0 C6,-9 18,-9 24,0 C18,9 6,9 0,0Z" fill="${c}"/><path d="M2,0 L21,0" stroke="#2f6b22" stroke-width="1.2"/></g>`;
+const DRAW = {
+ plain(r){let s=plate(104);
+  s+=`<circle r="70" fill="url(#gCream)"/><circle r="70" fill="none" stroke="#e0442b" stroke-width="2" stroke-dasharray="3 7" opacity=".6"/>`;
+  s+=`<text y="26" text-anchor="middle" font-family="'Yeseva One',Georgia,serif" font-size="78" fill="#e0442b">${esc((r.title||'?').trim().charAt(0).toUpperCase())}</text>`;
+  s+=leaf(38,-52,-30,'#4e9a3a',.9)+leaf(52,-40,10,'#3f8a2e',.8);
+  return s;},
+ syrniki(){
+  const pos=[[-44,-30],[32,-44],[-34,40],[46,26],[4,-2]];
+  let s=plate(122);
+  for(const [x,y] of pos) s+=`<g transform="translate(${x},${y})"><circle cx="5" cy="6" r="35" fill="#5a2e0b" opacity=".3"/><circle r="35" fill="#b5651d"/><circle r="31" fill="url(#gFry)"/><path d="M-22,-12 A25,25 0 0 1 -6,-25" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/></g>`;
+  s+=`<g transform="translate(14,-8)"><ellipse cx="4" cy="5" rx="22" ry="18" fill="#000" opacity=".15"/><path d="M-22,2 C-24,-14 -6,-22 6,-18 C20,-14 24,0 18,10 C10,20 -16,18 -22,2Z" fill="url(#gCream)"/><path d="M-8,-4 C-2,-12 10,-8 6,0 C2,6 -6,4 -4,-2" fill="none" stroke="#d8d1c3" stroke-width="2"/></g>`;
+  const R=rnd(7);
+  for(let i=0;i<9;i++){const a=R()*6.28,d=88+R()*18,x=Math.cos(a)*d,y=Math.sin(a)*d;
+   s+= i%3 ? `<circle cx="${x+2}" cy="${y+2}" r="8" fill="#000" opacity=".15"/><circle cx="${x}" cy="${y}" r="8" fill="#d42a4c"/><circle cx="${x-3}" cy="${y-3}" r="2" fill="#ff9aae"/>`
+            : `<circle cx="${x}" cy="${y}" r="6" fill="#2b3a8c"/><circle cx="${x-2}" cy="${y-2}" r="1.6" fill="#a9b6ff"/>`;}
+  s+=leaf(-12,-62,-30,'#4e9a3a',.9)+leaf(-6,-60,20,'#5fae45',.8);
+  return s;},
+ shakshuka(){
+  let s=`<rect x="100" y="-15" width="110" height="30" rx="14" fill="#000" opacity=".2" transform="translate(8,10)"/><circle cx="10" cy="13" r="124" fill="#000" opacity=".2"/><rect x="100" y="-15" width="110" height="30" rx="14" fill="#2a2a2e"/><circle r="124" fill="#2a2a2e"/><circle r="110" fill="url(#gIron)"/><circle r="100" fill="url(#gSauce)"/>`;
+  const R=rnd(11);
+  for(let i=0;i<34;i++){const a=R()*6.28,d=R()*92,x=Math.cos(a)*d,y=Math.sin(a)*d;
+   s+=`<rect x="${x}" y="${y}" width="${6+R()*8}" height="${5+R()*5}" rx="2" fill="${['#c33a22','#f07a52','#8a1f12','#d9532f'][i%4]}" transform="rotate(${R()*90} ${x} ${y})"/>`;}
+  for(let i=0;i<8;i++){const a=R()*6.28,d=R()*80;s+=`<rect x="${Math.cos(a)*d}" y="${Math.sin(a)*d}" width="12" height="5" rx="2" fill="#3f8a2e" transform="rotate(${R()*180})"/>`;}
+  for(const [x,y] of [[-42,-36],[40,-30],[-30,42],[44,40]]) s+=`<g transform="translate(${x},${y})"><path d="M-26,-4 C-26,-22 -4,-28 12,-22 C28,-16 30,6 18,18 C4,30 -24,20 -26,-4Z" fill="#fffaf0"/><path d="M-20,-10 C-14,-20 -2,-22 6,-20" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/><circle cx="2" cy="0" r="13" fill="url(#gYolk)"/><circle cx="-2" cy="-4" r="3.5" fill="#fff" opacity=".7"/></g>`;
+  for(let i=0;i<10;i++){const a=R()*6.28,d=R()*90;s+=leaf(Math.cos(a)*d,Math.sin(a)*d,R()*360,'#3f8a2e',.5);}
+  for(let i=0;i<40;i++){const a=R()*6.28,d=R()*95;s+=`<circle cx="${Math.cos(a)*d}" cy="${Math.sin(a)*d}" r="1.3" fill="#5c1309"/>`;}
+  return s;},
+ borsch(){
+  let s=`<g transform="translate(120,100) rotate(-20)"><rect x="-38" y="-30" width="84" height="66" rx="16" fill="#000" opacity=".18" transform="translate(8,8)"/><rect x="-38" y="-30" width="84" height="66" rx="16" fill="#5b3420"/><rect x="-31" y="-23" width="70" height="52" rx="12" fill="#3b2418"/>`;
+  const R=rnd(5); for(let i=0;i<12;i++) s+=`<ellipse cx="${-24+R()*56}" cy="${-16+R()*38}" rx="2.2" ry="1.2" fill="#8a6a4a"/>`;
+  s+=`</g>`+plate(116)+`<circle r="84" fill="url(#gBeet)"/><ellipse cx="-26" cy="-30" rx="34" ry="14" fill="#fff" opacity=".12" transform="rotate(-30 -26 -30)"/>`;
+  for(let i=0;i<22;i++){const a=R()*6.28,d=30+R()*48,x=Math.cos(a)*d,y=Math.sin(a)*d;
+   s+=`<rect x="${x}" y="${y}" width="${10+R()*10}" height="3" rx="1.5" fill="${i%2?'#f08a32':'#efe2c0'}" opacity=".9" transform="rotate(${R()*180} ${x} ${y})"/>`;}
+  s+=`<path d="M-20,4 C-24,-14 -2,-22 12,-16 C26,-10 24,10 10,16 C-4,22 -18,16 -20,4Z" fill="url(#gCream)"/><path d="M-8,2 C-4,-8 10,-6 8,2 C6,8 -2,8 -2,2" fill="none" stroke="#e3dcce" stroke-width="2"/>`;
+  for(let i=0;i<9;i++){const x=-36+R()*72,y=-36+R()*72,a=R()*360;
+   s+=`<g transform="translate(${x},${y}) rotate(${a})" stroke="#2f6b22" stroke-width="1.6" stroke-linecap="round"><path d="M0,0 L16,0 M4,0 L8,-5 M8,0 L12,-5 M4,0 L8,5 M8,0 L12,5"/></g>`;}
+  return s;},
+ plov(){
+  let s=`<circle cx="10" cy="13" r="126" fill="#000" opacity=".18"/><circle r="126" fill="url(#gPlate)"/><circle r="120" fill="none" stroke="#2346b8" stroke-width="6"/>`;
+  for(let i=0;i<24;i++){const a=i*15;s+=`<ellipse cx="0" cy="-104" rx="5" ry="10" fill="#2346b8" transform="rotate(${a})"/><circle cx="0" cy="-92" r="2.5" fill="#2346b8" transform="rotate(${a+7.5})"/>`;}
+  s+=`<circle r="92" fill="url(#gRice)"/>`;
+  const R=rnd(3);
+  for(let i=0;i<260;i++){const a=R()*6.28,d=Math.sqrt(R())*86,x=Math.cos(a)*d,y=Math.sin(a)*d;
+   s+=`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="1.7" fill="${i%3?'#fff6dc':'#f0cf7a'}" transform="rotate(${R()*180} ${x} ${y})"/>`;}
+  for(let i=0;i<46;i++){const a=R()*6.28,d=Math.sqrt(R())*82,x=Math.cos(a)*d,y=Math.sin(a)*d;
+   s+=`<rect x="${x}" y="${y}" width="${12+R()*10}" height="3.4" rx="1.7" fill="${i%2?'#f07a1f':'#e8661a'}" transform="rotate(${R()*180} ${x} ${y})"/>`;}
+  for(const [x,y] of [[-50,-20],[40,-46],[-20,52],[52,30],[-46,30],[10,-60],[30,62]]) s+=`<g transform="translate(${x},${y}) rotate(${(x*y)%60})"><rect x="-9" y="-7" width="20" height="16" rx="5" fill="#000" opacity=".2" transform="translate(2,3)"/><rect x="-9" y="-7" width="20" height="16" rx="5" fill="#7a3e20"/><rect x="-6" y="-5" width="13" height="6" rx="3" fill="#a5603a"/></g>`;
+  for(let i=0;i<16;i++){const a=R()*6.28,d=R()*80;s+=`<circle cx="${Math.cos(a)*d}" cy="${Math.sin(a)*d}" r="2.6" fill="#b3122e"/>`;}
+  s+=`<circle cx="4" cy="6" r="24" fill="#000" opacity=".18"/><circle r="24" fill="#f4ecdc"/><path d="M0,-24 C-10,-10 -10,10 0,24 M0,-24 C10,-10 10,10 0,24 M-17,-17 C-22,0 -18,12 -10,20 M17,-17 C22,0 18,12 10,20" fill="none" stroke="#cdb9a0" stroke-width="2"/><circle r="5" fill="#d9c7ae"/><path d="M-14,-14 A18,18 0 0 1 4,-20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return s;}
+};
+function look(r){let h=0;for(const c of r.id)h=(h*31+c.charCodeAt(0))>>>0;return LOOK[r.id]||BGS[h%BGS.length]}
+const art = r => r.photo
+  ? `<img src="${esc(r.photo)}" alt="${esc(r.title)}" loading="lazy">`
+  : `<svg viewBox="0 0 400 300" role="img" aria-label="${esc(r.title)}, рисунок"><rect width="400" height="300" fill="url(#${look(r)})"/><g transform="translate(200,155)">${DRAW[r.id]&&r.id!=='plain'?DRAW[r.id]():DRAW.plain(r)}</g></svg>`;
+const heroArt = () => `<svg viewBox="0 0 640 480" role="img" aria-label="Стол с блюдами из книги"><rect width="640" height="480" fill="url(#pB)"/>
+ <g transform="translate(70,80) scale(.95)">${DRAW.plov()}</g>
+ <g transform="translate(540,120) scale(.85)">${DRAW.syrniki()}</g>
+ <g transform="translate(580,435) scale(.85) rotate(160)">${DRAW.shakshuka()}</g>
+ <g transform="translate(272,268) scale(1.15)">${DRAW.borsch()}</g>
+ <g transform="translate(150,420) rotate(-35)"><ellipse cx="6" cy="8" rx="20" ry="28" fill="#000" opacity=".18"/><rect x="-6" y="20" width="12" height="110" rx="6" fill="url(#gSpoon)"/><ellipse rx="20" ry="28" fill="url(#gSpoon)"/><ellipse cx="-4" cy="-6" rx="8" ry="12" fill="#fff" opacity=".6"/></g></svg>`;
+
+/* ===== Помощники ===== */
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const FR={0.25:'¼',0.5:'½',0.75:'¾'};
+function amount(it,k){
+ if(it.q==null) return it.note||'';
+ const q=it.q*k,u=it.u;
+ if(u==='г'||u==='мл'){const v=q>=100?Math.round(q/10)*10:Math.max(5,Math.round(q/5)*5);return v+' '+u}
+ if(u==='л'||u==='кг') return String(Math.round(q*10)/10).replace('.',',')+' '+u;
+ const v=Math.max(.25,Math.round(q*4)/4),w=Math.floor(v),f=+(v-w).toFixed(2);
+ return ((w||'')+(FR[f]||'')+' '+(u||'')).trim();
+}
+const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'порция':a>=2&&a<=4&&(b<12||b>14)?'порции':'порций'};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const app=document.getElementById('app');
+let cats=['Все'];
+let cat='Все',query='';
+
+/* ===== Оглавление ===== */
+function home(){
+ document.title='Книга рецептов Насти';
+ app.innerHTML=`<section class="top band"><div class="wrap hero">
+  <div><h1>Книга рецептов Насти</h1>
+  <p>Любимые домашние блюда в одном месте: фото, ингредиенты и понятные шаги. Количество продуктов пересчитывается на нужное число порций.</p>
+  <div class="find"><input id="q" type="search" placeholder="Найти блюдо или продукт" aria-label="Поиск рецептов" value="${esc(query)}"></div>
+  <div class="chips" id="chips">${cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div></div>
+  <div class="frame">${heroArt()}</div></div></section>
+ <section class="band"><div class="wrap"><div class="head"><h2>Оглавление</h2><span id="count"></span></div>
+  <div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Ничего не нашлось. Попробуйте другое слово.</div>
+  <p class="note">Рецепты хранятся в папке recipes на GitHub, книга пересобирается сама после каждого нового рецепта. Если у блюда нет фото, вместо него рисунок.</p></div></section>`;
+ const q=document.getElementById('q');
+ q.addEventListener('input',()=>{query=q.value;list()});
+ document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;
+  for(const x of document.querySelectorAll('#chips button')) x.setAttribute('aria-pressed',x===b);list()});
+ list();
+}
+function list(){
+ const t=query.trim().toLowerCase();
+ const rs=RECIPES.filter(r=>(cat==='Все'||r.cat===cat)&&(!t||(r.title+' '+r.ing.map(i=>i.n).join(' ')).toLowerCase().includes(t)));
+ document.getElementById('grid').innerHTML=rs.map(r=>`<a class="card" href="#${r.id}"><span class="pic">${art(r)}</span><div><h3>${esc(r.title)}</h3>
+  <p class="meta"><span class="cat">${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)}</span>`:''}<span>${+r.serves} ${word(+r.serves)}</span></p></div></a>`).join('');
+ document.getElementById('empty').hidden=rs.length>0;
+ const n=rs.length;document.getElementById('count').textContent=n+' '+(n%10===1&&n%100!==11?'рецепт':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'рецепта':'рецептов');
+}
+
+/* ===== Страница рецепта ===== */
+function recipe(r){
+ document.title=r.title+' · Книга рецептов';
+ const i=RECIPES.indexOf(r),prev=RECIPES[(i-1+RECIPES.length)%RECIPES.length],next=RECIPES[(i+1)%RECIPES.length];
+ let n=store.get('serves-'+r.id)||r.serves;
+ app.innerHTML=`<section class="top band"><div class="wrap"><a class="back" href="#">← Все рецепты</a>
+  <div class="rh"><div><span class="cat" style="color:#ffd0c4">${esc(r.cat)}</span><h1>${esc(r.title)}</h1>${r.intro?`<p>${esc(r.intro)}</p>`:''}
+  <div class="facts">${r.time?`<span><b>Время</b>${esc(r.time)}</span>`:''}${r.level?`<span><b>Сложность</b>${esc(r.level)}</span>`:''}<span><b>Порций</b>${+r.serves}</span></div></div>
+  <div class="frame">${art(r)}</div></div></div></section>
+ <section class="band"><div class="wrap body">
+  <aside class="ing"><h2>Ингредиенты</h2>
+   <div class="serve"><button type="button" id="minus" aria-label="Меньше порций">−</button><output id="sv"></output><button type="button" id="plus" aria-label="Больше порций">+</button><span id="svw"></span></div>
+   <ul id="ings"></ul></aside>
+  <div class="steps"><h2>Приготовление</h2><ol>${r.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol>
+   ${r.tip?`<div class="tip"><b>Совет.</b> ${esc(r.tip)}</div>`:''}
+   <nav class="nav"><a href="#${prev.id}">← ${esc(prev.title)}</a><a href="#${next.id}">${esc(next.title)} →</a></nav></div>
+ </div></section>`;
+ const draw=()=>{const k=n/r.serves;
+  document.getElementById('sv').textContent=n;document.getElementById('svw').textContent=word(n);
+  const done=new Set([...document.querySelectorAll('#ings input:checked')].map(x=>x.id));
+  document.getElementById('ings').innerHTML=r.ing.map((it,j)=>`<li><label><input type="checkbox" id="i${j}"${done.has('i'+j)?' checked':''}><span class="n">${esc(it.n)}</span><span class="a">${esc(amount(it,k))}</span></label></li>`).join('');
+  store.set('serves-'+r.id,n)};
+ document.getElementById('minus').addEventListener('click',()=>{if(n>1){n--;draw()}});
+ document.getElementById('plus').addEventListener('click',()=>{if(n<24){n++;draw()}});
+ draw();
+}
+
+function route(){
+ const r=RECIPES.find(x=>x.id===location.hash.slice(1));
+ r?recipe(r):home();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+app.innerHTML='<section class="band"><div class="wrap"><p class="empty">Открываю книгу…</p></div></section>';
+fetch('recipes.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+ RECIPES=Array.isArray(d.recipes)?d.recipes.filter(r=>r&&r.id&&r.title&&Array.isArray(r.ing)&&Array.isArray(r.steps)):[];
+ cats=['Все',...new Set(RECIPES.map(r=>r.cat))];
+ route();
+}).catch(()=>{app.innerHTML='<section class="band"><div class="wrap"><p class="empty">Не получилось загрузить рецепты. Обновите страницу чуть позже.</p></div></section>'});
+}
+</script>
+</body>
+</html>

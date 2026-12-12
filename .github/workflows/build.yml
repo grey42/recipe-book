@@ -1,0 +1,52 @@
+name: Собрать книгу
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'recipes/**'
+      - 'tools/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: build-book
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pillow для уменьшения фото
+        run: pip install --quiet pillow
+
+      - name: Собрать книгу
+        run: python3 tools/build_book.py recipes "$RUNNER_TEMP/out"
+
+      - name: Обновить страницу в корне
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf photos index.html recipes.json .nojekyll
+          cp -a "$RUNNER_TEMP/out/." .
+          git add -A index.html recipes.json photos .nojekyll
+          if git diff --cached --quiet; then
+            echo "Страница не изменилась"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Пересобрать книгу"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages соберёт страницу сам"
