@@ -282,17 +282,19 @@ def save_photo(src, dst_noext, crop=None):
 
 
 def remote_url(field):
-    """Ссылка на фото из шапки -> адрес, откуда качать. Страницу Unsplash превращает в ссылку скачивания."""
-    from urllib.parse import urlsplit
+    """Ссылка на фото из шапки -> (адрес, откуда качать, ошибка)."""
+    from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
     u = urlsplit(field)
     if u.scheme != "https" or not u.hostname:
-        return None
+        return None, "ссылка на фото должна начинаться с https://"
     if u.hostname in ("unsplash.com", "www.unsplash.com"):
-        parts = [x for x in u.path.split("/") if x]
-        if len(parts) >= 2 and parts[0] == "photos" and len(parts[1]) >= 11:
-            pid = parts[1][-11:]
-            return f"https://unsplash.com/photos/{pid}/download?force=true&w={MAX_PHOTO_SIDE}"
-    return field
+        return None, ("это ссылка на страницу Unsplash, а нужна ссылка на саму картинку: "
+                      "на странице фото нажмите на снимок правой кнопкой → «Копировать адрес изображения»")
+    if u.hostname == "images.unsplash.com":
+        q = dict(parse_qsl(u.query))
+        q = {"fm": "jpg", "q": "80", "w": str(MAX_PHOTO_SIDE)} | {k: v for k, v in q.items() if k in ("crop", "fp-x", "fp-y")}
+        return urlunsplit((u.scheme, u.netloc, u.path, urlencode(q), "")), None
+    return field, None
 
 
 def fetch_photo(url, dst_noext, crop=None):
@@ -394,9 +396,11 @@ def main(argv):
         crop = parse_crop(crop_txt)
         if crop_txt and not crop:
             warnings.append("photo_crop не понят, пример: top 30%")
-        url = remote_url(photo_field) if photo_field.lower().startswith(("http://", "https://")) else None
-        if photo_field.lower().startswith("http://"):
-            warnings.append("ссылка на фото должна начинаться с https://")
+        url = None
+        if photo_field.lower().startswith(("http://", "https://")):
+            url, err = remote_url(photo_field)
+            if err:
+                warnings.append(err + ", будет рисунок")
         if url or photo_field.lower().startswith("http"):
             photo_field_local = ""
         else:

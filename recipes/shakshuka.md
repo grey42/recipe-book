@@ -4,7 +4,7 @@ category: Завтраки
 time: 25 минут
 servings: 2
 level: Легко
-photo: https://unsplash.com/photos/cooked-meat-with-eggs-in-skillet-rzPVSqQjjqs
+photo: https://images.unsplash.com/photo-1520218576172-c1a2df3fa5fc
 photo_credit: Jenn Kosar, Unsplash
 description: Яйца, запечённые в густом томатном соусе с перцем и специями. Едят прямо из сковороды с питой или хлебом.
 ---
