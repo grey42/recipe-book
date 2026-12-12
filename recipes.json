@@ -7,8 +7,8 @@
    "time": "30 минут",
    "serves": 4,
    "level": "Легко",
-   "photo": "",
-   "credit": "",
+   "photo": "photos/syrniki.jpg",
+   "credit": "Rodion Kutsaiev, Unsplash",
    "focus": "",
    "intro": "Нежные творожные сырники с золотистой корочкой. Подавать тёплыми, со сметаной или вареньем.",
    "ing": [
@@ -75,8 +75,8 @@
    "time": "25 минут",
    "serves": 2,
    "level": "Легко",
-   "photo": "",
-   "credit": "",
+   "photo": "photos/shakshuka.jpg",
+   "credit": "Jenn Kosar, Unsplash",
    "focus": "",
    "intro": "Яйца, запечённые в густом томатном соусе с перцем и специями. Едят прямо из сковороды с питой или хлебом.",
    "ing": [
@@ -156,8 +156,8 @@
    "time": "2 часа",
    "serves": 6,
    "level": "Средне",
-   "photo": "",
-   "credit": "",
+   "photo": "photos/borsch.jpg",
+   "credit": "Catherine, Unsplash",
    "focus": "",
    "intro": "Наваристый борщ на говяжьем бульоне, ярко-рубиновый, со сметаной и укропом. На второй день ещё вкуснее.",
    "ing": [
@@ -253,8 +253,8 @@
    "time": "1,5 часа",
    "serves": 6,
    "level": "Средне",
-   "photo": "",
-   "credit": "",
+   "photo": "photos/plov.jpg",
+   "credit": "otabek xatipov, Unsplash",
    "focus": "",
    "intro": "Рассыпчатый плов с мясом, сладкой морковью, зирой и целой головкой чеснока. Лучше всего готовить в казане.",
    "ing": [
