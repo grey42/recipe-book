@@ -162,36 +162,46 @@ strong.hl{font-weight:600;background:linear-gradient(transparent 58%,rgba(232,17
 
 /* ---------- Печать: каждый рецепт на своём листе A4 ---------- */
 @page{size:A4;margin:12mm 13mm 13mm}
-@media print{
- body{background:#fff;font-size:10.5pt;line-height:1.45}
- .printonly{display:block!important}
- .noprint,.bar,.pager,.serve,.ing input,.bookfoot{display:none!important}
- .wrap{max-width:none;padding:0}
- .spread{display:block;box-shadow:none;margin:0;background:#fff;break-after:page}
- .spread:last-of-type{break-after:auto}
- .spread::after{display:none}
- .left{background:none}
- .left .stick{position:static;height:auto}
- .left .pic{height:72mm;aspect-ratio:auto}
- .left .credit{font-size:7pt;bottom:2mm;right:3mm}
- .right{padding:4mm 0 0}
- .run{margin-bottom:4mm}
- .head h1{font-size:30pt;margin:1mm 0 2mm}
- .head .intro{font-size:10.5pt;margin-top:2mm}
- .facts{margin-top:3mm}.facts span{font-size:12.5pt}
- .keep{margin-top:5mm;padding:2.5mm 4mm;break-inside:avoid;box-shadow:2px 2px 0 var(--red)}
- .keep h2{font-size:14pt}.keep li{font-size:10.5pt;padding:1mm 0 1mm 6mm}.keep li::before{top:1mm}
- .part{margin-top:5mm}.part>h2{font-size:16pt}.part>h2+.orn{margin:1.5mm auto 3mm}
- .ing ul{columns:2;column-gap:10mm}
- .ing li label{padding:.8mm 0}
- .steps li{padding:1.4mm 0;break-inside:avoid;grid-template-columns:9mm 1fr;gap:3mm}
- .steps li::before{font-size:19pt}
- .steps li.hot{padding:2mm 3mm 2mm 1mm}
- .tip{break-inside:avoid;margin-top:4mm;padding:2.5mm 4mm;font-size:10.5pt}
- .folio{margin-top:4mm}
- .titlepage{box-shadow:none;min-height:0;padding-top:30mm;break-after:page}
- *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
+</style>
+<style media="print" id="printcss">
+/* Печать: каждый рецепт ровно на одном листе A4, фото маленьким в правом верхнем углу.
+   Если рецепт длинный, скрипт перед печатью чуть уменьшает лист, чтобы он влез. */
+body{background:#fff;font-size:10.5pt;line-height:1.4}
+.printonly{display:block!important}
+.noprint,.bar,.pager,.serve,.ing input,.bookfoot,.run{display:none!important}
+.wrap{max-width:none;padding:0;margin:0}
+.spread{display:block;width:184mm;box-shadow:none;margin:0;background:#fff;break-after:page;break-inside:avoid;position:relative}
+.spread:last-of-type{break-after:auto}
+.spread::after{display:none}
+.left{position:absolute;top:0;right:0;width:52mm;background:none;z-index:1}
+.left .stick{position:static;height:auto}
+.left .pic{width:52mm;height:52mm;aspect-ratio:auto;border:1.6mm solid #fff;outline:.25mm solid #cdbfa6;box-shadow:1.2mm 1.2mm 0 rgba(60,40,20,.12)}
+.left .pic img,.left .pic svg{width:100%;height:100%;object-fit:cover}
+.left .credit,.left .credit.dark{position:static;display:block;text-align:right;font-size:6.5pt;color:var(--soft);text-shadow:none;margin-top:1.5mm}
+.right{padding:0}
+.head{text-align:left;padding-right:60mm;min-height:58mm;display:flex;flex-direction:column;justify-content:center}
+.head .cat{font-size:8.5pt}
+.head h1{font-size:30pt;margin:1mm 0 2mm}
+.head .orn{margin:0;width:32mm}
+.head .intro{font-size:10.5pt;margin:2.5mm 0 0;max-width:none}
+.facts{margin:3.5mm 0 0;max-width:none;justify-content:flex-start}
+.facts div{flex:0 1 auto;padding:1.5mm 5mm;text-align:left}.facts div:first-child{padding-left:0}
+.facts b{font-size:7pt}.facts span{font-size:12pt}
+.keep{margin-top:4mm;padding:2.5mm 4mm;break-inside:avoid;box-shadow:1.5mm 1.5mm 0 var(--red)}
+.keep h2{font-size:13pt;margin-bottom:1mm}.keep h2 svg{width:5mm;height:5mm}
+.keep li{font-size:10pt;padding:.8mm 0 .8mm 5mm}.keep li::before{top:.8mm;left:0}
+.part{margin-top:4.5mm}.part>h2{font-size:15pt}.part>h2+.orn{margin:1mm auto 2.5mm;width:24mm}
+.ing .for{font-size:9pt;margin:0 0 1.5mm}
+.ing ul{columns:2;column-gap:10mm}
+.ing li label{padding:.6mm 0;gap:2mm}
+.steps li{padding:1.2mm 0;break-inside:avoid;grid-template-columns:8mm minmax(0,1fr);gap:3mm}
+.steps li::before{font-size:17pt}
+.steps li.hot{padding:1.8mm 3mm 1.8mm 1mm;margin:1mm 0}
+.steps li.hot .lab{font-size:7.5pt}
+.tip{break-inside:avoid;margin-top:3mm;padding:2mm 4mm;font-size:10pt}.tip b{font-size:7.5pt}
+.folio{margin-top:3mm;font-size:9pt}.folio .orn{display:none}
+.titlepage{box-shadow:none;min-height:0;padding-top:30mm;break-after:page}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 </head>
 <body>
@@ -396,7 +406,7 @@ function recipe(r){
   store.set('serves-'+r.id,n)};
  document.getElementById('minus').addEventListener('click',()=>{if(n>1){n--;draw()}});
  document.getElementById('plus').addEventListener('click',()=>{if(n<24){n++;draw()}});
- document.getElementById('print').addEventListener('click',()=>window.print());
+ document.getElementById('print').addEventListener('click',()=>{fitPrint();window.print()});
 }
 
 /* ===== Вся книга подряд, для печати ===== */
@@ -407,8 +417,27 @@ function wholeBook(){
  <article class="titlepage">${ORN}<div class="sc" style="color:var(--red)">домашняя кулинарная книга</div><h1>${BOOK}</h1>${ORN}
   <div class="contents">${groups.map(g=>`<h3 class="sc">${esc(g)}</h3>${RECIPES.filter(r=>r.cat===g).map(r=>`<p><a href="#${r.id}">${esc(r.title)}</a><span class="d"></span><span>${page(r)}</span></p>`).join('')}`).join('')}</div></article>
  ${RECIPES.map(r=>sheet(r,r.serves,false)).join('')}</div>`;
- document.getElementById('print').addEventListener('click',()=>window.print());
+ document.getElementById('print').addEventListener('click',()=>{fitPrint();window.print()});
 }
+
+/* ===== Печать: подогнать каждый лист под одну страницу A4 ===== */
+function fitPrint(){
+ const pc=document.getElementById('printcss'),sp=[...document.querySelectorAll('.spread')];
+ if(!pc||!sp.length) return;
+ sp.forEach(x=>x.style.zoom='');
+ pc.media='all';
+ const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;width:1px;height:100mm';
+ document.body.appendChild(m);const mm=m.getBoundingClientRect().height/100;m.remove();
+ const room=266*mm;
+ sp.forEach(x=>{const h=x.getBoundingClientRect().height;if(h>room) x.style.zoom=String(Math.floor(room/h*1000)/1000)});
+ pc.media='print';
+}
+addEventListener('beforeprint',fitPrint);
+addEventListener('afterprint',()=>document.querySelectorAll('.spread').forEach(x=>x.style.zoom=''));
+/* TEMP-PRINTTEST: ?printtest показывает лист так, как он пойдёт на печать */
+if(/printtest/.test(location.search)) setTimeout(()=>{fitPrint();document.getElementById('printcss').media='all';
+ const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;width:1px;height:100mm';document.body.appendChild(m);const mm=m.getBoundingClientRect().height/100;m.remove();
+ document.querySelectorAll('.spread').forEach(x=>{x.style.outline='1px dashed red';const l=document.createElement('p');l.textContent='ВЫСОТА ЛИСТА '+Math.round(x.getBoundingClientRect().height/mm)+' мм из 272, масштаб '+(x.style.zoom||1);x.before(l)})},2500);
 
 function route(){
  const h=decodeURIComponent(location.hash.slice(1));
