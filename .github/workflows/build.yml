@@ -31,7 +31,7 @@ jobs:
         run: pip install --quiet pillow
 
       - name: Собрать книгу
-        run: python3 tools/build_book.py recipes "$RUNNER_TEMP/out"
+        run: python3 tools/build_book.py recipes "$RUNNER_TEMP/out" --cache photos
 
       - name: Обновить страницу в корне
         env:

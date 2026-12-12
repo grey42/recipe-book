@@ -4,7 +4,9 @@ category: Супы
 time: 2 часа
 servings: 6
 level: Средне
-photo: borsch.jpg
+photo: https://unsplash.com/photos/hearty-red-borscht-with-dill-bread-and-bacon-KngOB2xDEQQ
+photo_credit: Catherine, Unsplash
+photo_crop: top 34%
 description: Наваристый борщ на говяжьем бульоне, ярко-рубиновый, со сметаной и укропом. На второй день ещё вкуснее.
 ---
 

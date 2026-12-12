@@ -7,6 +7,8 @@
 SRC_DIR   папка с рецептами (в репозитории это recipes/). README.md рецептом не считается.
 OUT_DIR   сюда пишутся index.html, recipes.json и photos/<id>.<ext>.
           Папка очищается перед сборкой.
+--cache DIR  папка с прошлой сборкой фото (photos/ в корне репозитория): фото по ссылкам
+          берутся оттуда, если ссылка не менялась, и не скачиваются заново.
 --live    JSON-ответ list_files по артефакту (с полями files[].path и files[].sha256).
           Тогда скрипт сравнит сборку с опубликованной версией и напишет
           RESULT: CHANGED или RESULT: UNCHANGED.
@@ -26,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "site", "index.html")
 PHOTO_EXT = (".jpg", ".jpeg", ".png", ".webp")
 CAT_ORDER = ["Завтраки", "Супы", "Основные блюда", "Салаты", "Выпечка", "Десерты", "Напитки"]
-FIELDS = ("title", "category", "time", "servings", "level", "photo", "description")
+FIELDS = ("title", "category", "time", "servings", "level", "photo", "photo_credit", "photo_focus", "photo_crop", "description")
 FRACS = {"½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 0.125}
 TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
                     ["a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "j", "k", "l", "m", "n", "o", "p",
@@ -232,11 +234,24 @@ def parse_recipe(text, fname):
         "keep": keep,
         "tip": tip,
         "_photo_field": meta.get("photo", ""),
+        "_credit": meta.get("photo_credit", ""),
+        "_focus": meta.get("photo_focus", ""),
+        "_crop": meta.get("photo_crop", ""),
     }, problems, warnings
 
 
-def save_photo(src, dst_noext):
-    """Копирует фото, уменьшая большие (если есть Pillow). Возвращает имя файла."""
+def parse_crop(v):
+    """«top 35%, left 10%» -> {'top': .35, 'left': .1}; пустая строка -> {}."""
+    out = {}
+    for part in v.replace(";", ",").split(","):
+        m = re.match(r"^\s*(top|bottom|left|right)\s+(\d{1,2})\s*%?\s*$", part.lower())
+        if m:
+            out[m.group(1)] = int(m.group(2)) / 100
+    return out
+
+
+def save_photo(src, dst_noext, crop=None):
+    """Копирует фото, уменьшая большие (если есть Pillow) и обрезая края по crop. Возвращает имя файла."""
     ext = os.path.splitext(src)[1].lower()
     if ext == ".jpeg":
         ext = ".jpg"
@@ -244,7 +259,13 @@ def save_photo(src, dst_noext):
         from PIL import Image, ImageOps  # type: ignore
         with Image.open(src) as im:
             im = ImageOps.exif_transpose(im)
-            if max(im.size) > MAX_PHOTO_SIDE or os.path.getsize(src) > 600_000:
+            if crop:
+                w, h = im.size
+                box = (int(w * crop.get("left", 0)), int(h * crop.get("top", 0)),
+                       int(w * (1 - crop.get("right", 0))), int(h * (1 - crop.get("bottom", 0))))
+                if box[2] - box[0] > w * .2 and box[3] - box[1] > h * .2:
+                    im = im.crop(box)
+            if crop or max(im.size) > MAX_PHOTO_SIDE or os.path.getsize(src) > 600_000:
                 im.thumbnail((MAX_PHOTO_SIDE, MAX_PHOTO_SIDE))
                 if im.mode not in ("RGB", "L"):
                     im = im.convert("RGB")
@@ -258,6 +279,43 @@ def save_photo(src, dst_noext):
     out = dst_noext + ext
     shutil.copyfile(src, out)
     return os.path.basename(out)
+
+
+def remote_url(field):
+    """Ссылка на фото из шапки -> адрес, откуда качать. Страницу Unsplash превращает в ссылку скачивания."""
+    from urllib.parse import urlsplit
+    u = urlsplit(field)
+    if u.scheme != "https" or not u.hostname:
+        return None
+    if u.hostname in ("unsplash.com", "www.unsplash.com"):
+        parts = [x for x in u.path.split("/") if x]
+        if len(parts) >= 2 and parts[0] == "photos" and len(parts[1]) >= 11:
+            pid = parts[1][-11:]
+            return f"https://unsplash.com/photos/{pid}/download?force=true&w={MAX_PHOTO_SIDE}"
+    return field
+
+
+def fetch_photo(url, dst_noext, crop=None):
+    """Скачивает фото по ссылке и сохраняет как dst_noext.jpg. Возвращает имя файла или текст ошибки."""
+    import tempfile
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "recipe-book-builder/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = resp.read(25_000_001)
+    except Exception as e:
+        return None, f"не удалось скачать ({e})"
+    if len(data) > 25_000_000:
+        return None, "файл больше 25 МБ"
+    if not (data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n" or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")):
+        return None, "по ссылке не картинка JPG, PNG или WEBP"
+    fd, tmp = tempfile.mkstemp(suffix=".jpg" if data[:2] == b"\xff\xd8" else ".png" if data[:4] == b"\x89PNG" else ".webp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        return save_photo(tmp, dst_noext, crop), None
+    finally:
+        os.unlink(tmp)
 
 
 def sha256(path):
@@ -274,6 +332,17 @@ def main(argv):
     if "--live" in argv:
         live = argv[argv.index("--live") + 1]
         args.remove(live)
+    cache = None
+    if "--cache" in argv:
+        cache = argv[argv.index("--cache") + 1]
+        args.remove(cache)
+        cache = os.path.abspath(cache)
+    try:
+        with open(os.path.join(cache, "sources.json"), encoding="utf-8") as f:
+            cached = json.load(f) if cache else {}
+    except (OSError, ValueError, TypeError):
+        cached = {}
+    sources = {}
     if len(args) != 2:
         print(__doc__)
         return 2
@@ -321,9 +390,20 @@ def main(argv):
         rec["id"] = rid
 
         photo_field = rec.pop("_photo_field")
+        credit, focus, crop_txt = rec.pop("_credit"), rec.pop("_focus"), rec.pop("_crop")
+        crop = parse_crop(crop_txt)
+        if crop_txt and not crop:
+            warnings.append("photo_crop не понят, пример: top 30%")
+        url = remote_url(photo_field) if photo_field.lower().startswith(("http://", "https://")) else None
+        if photo_field.lower().startswith("http://"):
+            warnings.append("ссылка на фото должна начинаться с https://")
+        if url or photo_field.lower().startswith("http"):
+            photo_field_local = ""
+        else:
+            photo_field_local = photo_field
         candidates = []
-        if photo_field:
-            candidates.append(photo_field)
+        if photo_field_local:
+            candidates.append(photo_field_local)
         candidates += [stem + e for e in PHOTO_EXT]
         photo_src = None
         for c in candidates:
@@ -331,16 +411,33 @@ def main(argv):
             if real and real in images:
                 photo_src = real
                 break
-        if photo_field and (photo_src is None or photo_src.lower() != os.path.basename(photo_field).lower()):
+        if photo_field_local and (photo_src is None or photo_src.lower() != os.path.basename(photo_field_local).lower()):
             if photo_src is None:
-                warnings.append(f"фото «{photo_field}» не найдено в папке, будет рисунок")
+                warnings.append(f"фото «{photo_field_local}» не найдено в папке, будет рисунок")
             else:
-                warnings.append(f"фото «{photo_field}» не найдено, взято {photo_src}")
-        rec["photo"] = ""
-        if photo_src:
+                warnings.append(f"фото «{photo_field_local}» не найдено, взято {photo_src}")
+        rec["photo"], rec["credit"], rec["focus"] = "", "", ""
+        if photo_src:  # своё фото в папке всегда главнее ссылки
             used_images.add(photo_src)
             fn = save_photo(os.path.join(src, photo_src), os.path.join(out, "photos", rid))
             rec["photo"] = "photos/" + fn
+        elif url:
+            fn = None
+            old = os.path.join(cache, rid + ".jpg") if cache else None
+            key = url + ("#crop=" + ",".join(f"{k}{v}" for k, v in sorted(crop.items())) if crop else "")
+            if old and cached.get(rid) == key and os.path.isfile(old):
+                fn = rid + ".jpg"
+                shutil.copyfile(old, os.path.join(out, "photos", fn))
+            else:
+                fn, err = fetch_photo(url, os.path.join(out, "photos", rid), crop)
+                if err:
+                    warnings.append(f"фото по ссылке: {err}, будет рисунок")
+            if fn:
+                if fn.endswith(".jpg"):
+                    sources[rid] = key
+                rec["photo"] = "photos/" + fn
+                rec["credit"] = credit
+                rec["focus"] = focus
         recipes.append(rec)
         if warnings:
             notes.append((name, warnings))
@@ -350,11 +447,15 @@ def main(argv):
         return (CAT_ORDER.index(c) if c in CAT_ORDER else len(CAT_ORDER), c.lower(), r["title"].lower(), r["id"])
 
     recipes.sort(key=order)
-    keyed = [{k: r[k] for k in ("id", "title", "cat", "time", "serves", "level", "photo", "intro", "ing", "steps", "hot", "keep", "tip")}
+    keyed = [{k: r[k] for k in ("id", "title", "cat", "time", "serves", "level", "photo", "credit", "focus", "intro", "ing", "steps", "hot", "keep", "tip")}
              for r in recipes]
     with open(os.path.join(out, "recipes.json"), "w", encoding="utf-8") as f:
         json.dump({"recipes": keyed}, f, ensure_ascii=False, indent=1, sort_keys=False)
         f.write("\n")
+    if sources:
+        with open(os.path.join(out, "photos", "sources.json"), "w", encoding="utf-8") as f:
+            json.dump(sources, f, ensure_ascii=False, indent=1, sort_keys=True)
+            f.write("\n")
     # всё из site/ (index.html, а также CNAME, .nojekyll и т. п. для GitHub Pages)
     site_dir = os.path.dirname(PAGE)
     for fn in sorted(os.listdir(site_dir)):

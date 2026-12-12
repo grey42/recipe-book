@@ -4,7 +4,8 @@ category: Завтраки
 time: 25 минут
 servings: 2
 level: Легко
-photo: shakshuka.jpg
+photo: https://unsplash.com/photos/cooked-meat-with-eggs-in-skillet-rzPVSqQjjqs
+photo_credit: Jenn Kosar, Unsplash
 description: Яйца, запечённые в густом томатном соусе с перцем и специями. Едят прямо из сковороды с питой или хлебом.
 ---
 

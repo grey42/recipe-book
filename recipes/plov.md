@@ -4,7 +4,8 @@ category: Основные блюда
 time: 1,5 часа
 servings: 6
 level: Средне
-photo: plov.jpg
+photo: https://unsplash.com/photos/a-plate-of-food-on-a-wooden-table-pwFCqIdUe8w
+photo_credit: otabek xatipov, Unsplash
 description: Рассыпчатый плов с мясом, сладкой морковью, зирой и целой головкой чеснока. Лучше всего готовить в казане.
 ---
 

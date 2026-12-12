@@ -4,7 +4,8 @@ category: Завтраки
 time: 30 минут
 servings: 4
 level: Легко
-photo: syrniki.jpg
+photo: https://unsplash.com/photos/a-plate-of-pancakes-with-berries-and-a-cup-of-tea-MuSRzi4m7Qs
+photo_credit: Rodion Kutsaiev, Unsplash
 description: Нежные творожные сырники с золотистой корочкой. Подавать тёплыми, со сметаной или вареньем.
 ---
 
