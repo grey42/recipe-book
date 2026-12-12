@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Собирает книгу рецептов из папки с файлами .md (и фото) в готовый набор файлов артефакта.
 
-Запуск (см. REBUILD.md):
-    python3 -I build_book.py SRC_DIR OUT_DIR [--live LIVE_JSON]
+Запуск (так делает GitHub Action «Собрать книгу»):
+    python3 -I tools/build_book.py recipes OUT_DIR
 
-SRC_DIR   папка, куда скачаны файлы из папки «Книга рецептов» на Google Drive
-          (под их именами на Drive). README.md рецептом не считается.
+SRC_DIR   папка с рецептами (в репозитории это recipes/). README.md рецептом не считается.
 OUT_DIR   сюда пишутся index.html, recipes.json и photos/<id>.<ext>.
           Папка очищается перед сборкой.
 --live    JSON-ответ list_files по артефакту (с полями files[].path и files[].sha256).
@@ -179,7 +178,7 @@ def parse_recipe(text, fname):
             problems.append("в разделе «Ингредиенты» нет ни одной строки «- Продукт: количество»")
 
     step_lines = find("приготовлен", "шаги", "способ")
-    steps = []
+    steps, hot = [], []
     if step_lines is None:
         problems.append("нет раздела «## Приготовление»")
     else:
@@ -187,7 +186,11 @@ def parse_recipe(text, fname):
             s = ln.strip()
             m = re.match(r"^\d+[.)]\s+(.+)$", s)
             if m:
-                steps.append(m.group(1).strip())
+                text_ = m.group(1).strip()
+                if text_.startswith("!"):  # «1. ! …» — важный шаг, книга его выделяет
+                    text_ = text_.lstrip("!").strip()
+                    hot.append(len(steps))
+                steps.append(text_)
             elif s and steps and ln[:1] in (" ", "\t"):
                 steps[-1] += " " + s  # продолжение шага с отступом
             elif s:
@@ -198,7 +201,18 @@ def parse_recipe(text, fname):
     tip_lines = find("совет")
     tip = " ".join(l.strip() for l in (tip_lines or []) if l.strip()) if tip_lines else ""
 
-    known = {"ингредиент", "приготовлен", "шаги", "способ", "совет"}
+    keep = []
+    for ln in find("не забыть", "не забудьте", "важно") or []:
+        st = ln.strip()
+        m = re.match(r"^[-*+]\s+(.+)$", st)
+        if m:
+            keep.append(m.group(1).strip())
+        elif st and keep and ln[:1] in (" ", "\t"):
+            keep[-1] += " " + st
+        elif st:
+            keep.append(st)
+
+    known = {"ингредиент", "приготовлен", "шаги", "способ", "совет", "не забыть", "не забудьте", "важно"}
     for k in sections:
         if not any(k.startswith(n) for n in known):
             warnings.append(f"раздел «## {k}» книга не показывает")
@@ -214,6 +228,8 @@ def parse_recipe(text, fname):
         "intro": meta.get("description", ""),
         "ing": ing,
         "steps": steps,
+        "hot": hot,
+        "keep": keep,
         "tip": tip,
         "_photo_field": meta.get("photo", ""),
     }, problems, warnings
@@ -334,7 +350,7 @@ def main(argv):
         return (CAT_ORDER.index(c) if c in CAT_ORDER else len(CAT_ORDER), c.lower(), r["title"].lower(), r["id"])
 
     recipes.sort(key=order)
-    keyed = [{k: r[k] for k in ("id", "title", "cat", "time", "serves", "level", "photo", "intro", "ing", "steps", "tip")}
+    keyed = [{k: r[k] for k in ("id", "title", "cat", "time", "serves", "level", "photo", "intro", "ing", "steps", "hot", "keep", "tip")}
              for r in recipes]
     with open(os.path.join(out, "recipes.json"), "w", encoding="utf-8") as f:
         json.dump({"recipes": keyed}, f, ensure_ascii=False, indent=1, sort_keys=False)
