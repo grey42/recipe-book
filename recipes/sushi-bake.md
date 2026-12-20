@@ -5,8 +5,8 @@ time: 40 минут
 servings: 6
 level: Легко
 description: Тёплый рис под запечённой «шапочкой» из креветок, крабовых палочек и икры, с соусом унаги. Едят, накладывая на чипсы нори. Выручает, когда гости уже на пороге.
-photo: https://images.unsplash.com/photo-1774635812959-bd5cbaa9e496
-photo_credit: Max Griss, Unsplash
+photo: https://images.pexels.com/photos/6163259/pexels-photo-6163259.jpeg?auto=compress&w=1600
+photo_credit: Maksim Goncharenok, Pexels
 ---
 
 ## Ингредиенты
