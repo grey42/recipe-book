@@ -5,6 +5,8 @@ time: 1,5 часа
 servings: 8
 level: Средне
 description: Песочная основа и густая кисло-сладкая начинка из цельных лимонов. Очень ароматный.
+photo: https://images.unsplash.com/photo-1768236360495-8c32c6645590
+photo_credit: phoebe lynch, Unsplash
 ---
 
 ## Ингредиенты

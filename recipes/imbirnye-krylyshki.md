@@ -5,6 +5,8 @@ time: 1,5 часа
 servings: 4
 level: Средне
 description: Крылышки в липкой карамельной глазури из соевого соуса, мёда, имбиря и чили, с кунжутом и зеленью. Отлично идут под холодное пиво.
+photo: https://images.unsplash.com/photo-1734987942068-a1a459d65d3d
+photo_credit: Snappr, Unsplash
 ---
 
 ## Ингредиенты
