@@ -442,6 +442,9 @@ def main(argv):
                 rec["photo"] = "photos/" + fn
                 rec["credit"] = credit
                 rec["focus"] = focus
+        if rec["photo"]:  # метка версии: новое фото с тем же именем не застрянет в кэше браузера
+            with open(os.path.join(out, rec["photo"]), "rb") as fh:
+                rec["photo"] += "?v=" + hashlib.sha1(fh.read()).hexdigest()[:10]
         recipes.append(rec)
         if warnings:
             notes.append((name, warnings))
